@@ -1,0 +1,77 @@
+## Binary-DC start cells, branch 2, step 3: binary liquid slab (LJ_liquid_Ar_XX.data, type-1/type-2 sigma swapped), NPT at 95 K, 1 atm, 1 ns (see ../README.md).
+
+# General setup
+units              real
+atom_style         atomic
+boundary           p p p
+
+# Potential
+pair_style      lj/cut 10
+pair_modify     tail yes 
+
+# Read the data file that already contains the system setup
+read_data          LJ_liquid_Ar_01.data  # starting configuration
+
+group           1 type 1
+group           2 type 2
+
+mass 		1 39.9548
+mass 		2 39.9548
+
+# interaction coefficients
+pair_coeff	1 1 0.238122 4.00588235
+pair_coeff	2 2 0.238122 3.405
+pair_coeff	1 2 0.238122 3.70544118   # Argon-Lennard-Jones parameters
+
+
+# Neighbor list setup
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes page 1000000 one 20000
+timestep        1
+
+# Initialization
+velocity        all create 50.0 152586    # Initial velocity for temperature control
+#velocity        all zero linear units box
+
+# minimization 
+minimize        1e-6 1e-4 10000 1000000
+
+
+# Fix NPT
+fix 1 all npt temp 95 95 100.0 iso 1.0 1.0 1000.0
+thermo             1000    # Thermo output frequency
+
+# Dump atomic coordinates (id, element type, and x, y, z coordinates) for the entire system
+# minimization 
+minimize        1e-6 1e-4 10000 1000000
+
+# Defining properties to output
+variable    step                                equal step
+variable    volume                              equal vol
+variable    density                             equal density
+variable    temp                                equal temp
+variable    press                               equal press
+variable    ke                                  equal ke
+variable    pe                                  equal pe
+variable    etotal                              equal etotal
+variable    enthalpy                            equal enthalpy
+
+
+
+
+print   "Step V Dens T P KE PE U H Ecoul Evdwl Elong Emol Epair Evdwl_intra Ecoul_intra Evdwl_inter Ecoul_inter" &
+         file Output_check_equil.txt
+fix     PRINT_results all print 1000 "$(v_step) $(v_volume) $(v_density) $(v_temp) $(v_press) &
+         $(v_ke) $(v_pe) $(v_etotal) $(v_enthalpy)" append Output_check_equil.txt title ""
+
+
+# Trajectory output for visualization (XYZ format)
+dump 1 all xyz 100000 ar_crystal_melt_start.xyz    # atomic positions at the dump interval (steps), XYZ format
+
+run 1000000
+
+
+write_data      ar_crystal_melt_start.data
+
+
+

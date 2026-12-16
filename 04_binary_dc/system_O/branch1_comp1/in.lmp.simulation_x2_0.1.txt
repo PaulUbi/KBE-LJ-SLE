@@ -1,0 +1,95 @@
+## System O binary DC run, component-1 crystal branch, x2 = 0.1 (Fig. 11): NPzzT, 1 atm, 200 ns at TEMP.
+## Set TEMP below for each run; see ../README.md.
+variable        NEVERY equal 1000 
+variable        NREPEAT equal 10
+variable        NFREQ equal 10000
+variable        TEMP equal 74
+
+# General setup
+units              real
+atom_style         atomic
+boundary           p p p
+
+# Potential
+pair_style      lj/cut 10
+pair_modify     tail yes
+
+# Read the data file that already contains the system setup
+read_data          data_file_01.data  # starting configuration
+
+group           1 type 1
+group           2 type 2
+
+mass 		1 39.9548
+mass 		2 39.9548
+
+# interaction coefficients
+
+pair_coeff	1 1 0.238122 3.405
+pair_coeff	2 2 0.21647455 4.00588235
+pair_coeff	1 2 0.24293325 3.70544118
+
+
+# Neighbor list setup
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes page 1000000 one 20000
+timestep        1
+
+# Dump atomic coordinates (id, element type, and x, y, z coordinates) for the entire system
+# minimization 
+minimize        1e-6 1e-4 10000 1000000
+
+# Initialization
+velocity           all create ${TEMP} 1 mom yes rot yes dist gaussian    # Initial velocity for temperature control
+#velocity           all create ${TEMP} 152586    # Initial velocity for temperature control
+
+# set number of bins
+variable        nbins index 100
+variable        fraction equal 1.0/v_nbins
+
+# define bins as chunks
+compute         cchunk all chunk/atom bin/1d z lower ${fraction} units reduced
+
+# Compute number density per chunk
+fix             Temp_all all ave/chunk ${NEVERY} ${NREPEAT} ${NFREQ} cchunk temp file Temp_profile_${TEMP}_final_check.txt
+
+
+# Compute number density per chunk
+fix             rho_all all ave/chunk ${NEVERY} ${NREPEAT} ${NFREQ} cchunk density/number file density_${TEMP}.txt
+fix             rho_1 1 ave/chunk ${NEVERY} ${NREPEAT} ${NFREQ} cchunk density/number file density_1_${TEMP}.txt
+fix             rho_2 2 ave/chunk ${NEVERY} ${NREPEAT} ${NFREQ} cchunk density/number file density_2_${TEMP}.txt
+
+# Fix NPT
+fix relax_npt all npt temp ${TEMP} ${TEMP} 100.0 z 1.0 1.0 1000 tchain 3 pchain 3
+thermo             1000    # Thermo output frequency
+
+
+# Defining properties to output
+variable    step                                equal step
+variable    volume                              equal vol
+variable    density                             equal density
+variable    temp                                equal temp
+variable    press                               equal press
+variable    ke                                  equal ke
+variable    pe                                  equal pe
+variable    etotal                              equal etotal
+variable    enthalpy                            equal enthalpy
+
+
+
+
+#print   "Step V Dens T P KE PE U H Ecoul Evdwl Elong Emol Epair Evdwl_intra Ecoul_intra Evdwl_inter Ecoul_inter" &
+         file Output_check_equil_${TEMP}.txt
+fix     PRINT_results all print 1000 "$(v_step) $(v_volume) $(v_density) $(v_temp) $(v_press) &
+         $(v_ke) $(v_pe) $(v_etotal) $(v_enthalpy)" append ar_simulation_${TEMP}.txt title ""
+
+
+# Trajectory output for visualization (XYZ format)
+dump 1 all xyz 200000000 ar_simulation_final_${TEMP}.xyz    # atomic positions at the dump interval (steps), XYZ format
+
+run 200000000
+
+unfix relax_npt
+
+
+

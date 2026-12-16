@@ -1,0 +1,88 @@
+## Binary LJ liquid for the KBIs, stage 2 of 2: minimisation and 7 ns NVT production at 88 K from the
+## equilibrated box of stage 1 (in.lmp.liquid_melt_start.txt). rdf_dump_KBI0_${comp}.lmp (every 0.1 ns) is the
+## trajectory analysed with TRAVIS (travis_rdf_input_example.txt) for the RDFs in 02_kbi/data.
+## Pair coefficients below: system F ((1-k) = 1.01); other systems in systems.csv.
+# User inputs
+# -----------------------------
+variable comp string 9
+
+# General setup
+units              real
+atom_style         atomic
+boundary           p p p
+
+# Potential
+pair_style         lj/cut 10
+pair_modify        tail yes
+
+# Read the data file that already contains the system setup
+read_data          ar_crystal_melt_start.data  
+
+group           1 type 1
+group           2 type 2
+
+mass 		1 39.9548
+mass 		2 39.9548
+
+# interaction coefficients
+pair_coeff	1 1 0.238122 3.405
+pair_coeff	2 2 0.238122 4.00588235
+pair_coeff	1 2 0.24050322 3.70544118
+
+# Neighbor list setup
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes page 1000000 one 20000
+timestep        1
+
+# Initialization
+#velocity        all create 88.0 175755      # not used: velocities are carried over from stage 1
+
+# minimization 
+minimize        1e-6 1e-4 10000 1000000
+
+# Fix NVT
+fix relax_nvt all nvt temp 88.0 88.0 100.0 # Temperature control with NVT ensemble
+thermo             1000    # Thermo output frequency
+
+# Dump atomic coordinates (id, element type, and x, y, z coordinates) for the entire system
+
+# Defining properties to output
+variable    step                                equal step
+variable    volume                              equal vol
+variable    density                             equal density
+variable    temp                                equal temp
+variable    press                               equal press
+variable    ke                                  equal ke
+variable    pe                                  equal pe
+variable    etotal                              equal etotal
+variable    enthalpy                            equal enthalpy
+
+
+
+
+print   "Step V Dens T P KE PE U H Ecoul Evdwl Elong Emol Epair Evdwl_intra Ecoul_intra Evdwl_inter Ecoul_inter" &
+        file Output_check_equil0_${comp}.txt
+
+fix     PRINT_results all print 1000 &
+        "$(v_step) $(v_volume) $(v_density) $(v_temp) $(v_press) $(v_ke) $(v_pe) $(v_etotal) $(v_enthalpy)" &
+        append Output_check_equil0_${comp}.txt title ""
+
+
+# Trajectory output for visualization (XYZ format)
+dump 1 all xyz 5000000 ar_crystal_melt_start_final.xyz    # atomic positions every 5 ns, XYZ format
+
+# Trajectory output for visualization 
+dump 2 all xyz 100000 KBI_dump.xyz    # atomic positions every 0.1 ns, XYZ format
+
+# Dump atomic coordinates (id, element type, and x, y, z coordinates) for the entire system
+dump rdf_dump all custom 100000 rdf_dump_KBI0_${comp}.lmp id element xu yu zu
+dump_modify rdf_dump element Ar He
+
+run 7000000
+
+unfix relax_nvt
+
+
+
+
+

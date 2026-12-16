@@ -1,0 +1,79 @@
+# =====================================================================
+# Liquid: <H> and Cp from NPT fluctuations at (TEMP, 1 atm)
+# Method: Aimoli, Maginn, Abreu, Fluid Phase Equilib. 368 (2014), Eq. 5 (Eq. 9 of the paper)
+# Settings of the main-text protocol (Table 4): melt at THOT (NVT), cool to
+# TEMP (NVT), then NPT; temperature, seed and component on the command line
+# (see submit_cp_species.sh):
+#   lmp -in in.cp_liquid.lmp -var TEMP 82.5 -var SEED 11111 -var TAG comp1_r1
+# Component 2:  add  -var SIG 4.006 -var LAT 6.35
+# =====================================================================
+variable        TEMP  index 82.5
+variable        SEED  index 152586
+variable        TAG   index comp1_r1
+variable        EPS   index 0.238122
+variable        SIG   index 3.405
+variable        LAT   index 5.40        # seed lattice (sets the NVT melt density)
+variable        THOT  index 200.0       # K: melt temperature (about 2.4 x T_m; 200 K for Ar)
+variable        NMELT index 200000      # 200 ps melt at THOT
+variable        NCOOL index 200000      # 200 ps cooling
+variable        NEQ   index 5000000
+variable        NPROD index 20000000
+variable        PSET  equal 1.0
+
+units           real
+atom_style      atomic
+boundary        p p p
+
+lattice         fcc ${LAT}
+region          box block 0 12 0 12 0 12
+create_box      1 box
+create_atoms    1 box
+mass            1 39.948
+
+pair_style      lj/cut 10.0
+pair_modify     tail yes
+pair_coeff      1 1 ${EPS} ${SIG}
+
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes
+timestep        1.0
+
+variable        U_conf equal pe
+variable        V      equal vol
+variable        H_conf equal v_U_conf+(v_PSET*vol*1.4584e-5)
+variable        UH     equal v_U_conf*v_H_conf
+variable        VH     equal v_V*v_H_conf
+
+thermo          10000
+thermo_style    custom step temp press vol pe ke etotal density
+
+minimize        1e-6 1e-4 10000 1000000
+reset_timestep  0
+
+# Step 0a: melt the seed lattice at THOT, constant volume
+velocity        all create ${THOT} ${SEED} mom yes rot yes dist gaussian
+compute         msd all msd
+fix             MELT all nvt temp ${THOT} ${THOT} 100.0
+run             ${NMELT}
+variable        msd equal c_msd[4]
+print           "MELT CHECK ${TAG}: MSD at ${THOT} K over ${NMELT} fs = ${msd} A^2 (liquid: >> sigma^2)"
+unfix           MELT
+uncompute       msd
+
+# Step 0b: cool THOT -> TEMP, constant volume
+fix             COOL all nvt temp ${THOT} ${TEMP} 100.0
+run             ${NCOOL}
+unfix           COOL
+
+# Step 1: NPT equilibration (box relaxes to the 1 atm liquid density)
+fix             EQ all npt temp ${TEMP} ${TEMP} 100.0 iso ${PSET} ${PSET} 1000.0
+run             ${NEQ}
+unfix           EQ
+reset_timestep  0
+
+# Step 2: NPT production, instantaneous samples every 0.5 ps
+fix             PR all npt temp ${TEMP} ${TEMP} 100.0 iso ${PSET} ${PSET} 1000.0
+fix             CP all ave/time 500 1 500 v_U_conf v_H_conf v_V v_UH v_VH &
+                file cp_fluctuations_liquid_${TAG}.txt
+run             ${NPROD}
+write_data      cp_liquid_${TAG}_final.data nocoeff

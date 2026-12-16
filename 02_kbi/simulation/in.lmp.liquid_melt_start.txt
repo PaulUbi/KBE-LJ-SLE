@@ -1,0 +1,78 @@
+## Binary LJ liquid for the KBIs, stage 1 of 2: minimisation and 10 ns NPT equilibration at 88 K and 1 atm,
+## starting from liquid_boxes/LJ_liquid_01.data; writes ar_crystal_melt_start.data for stage 2
+## (in.lmp.liquid_melt_start_KBI.txt). lj_argon_run.in runs both stages in one input with the parameters
+## on the command line. Pair coefficients below: system F ((1-k) = 1.01); other systems in systems.csv.
+
+# General setup
+units              real
+atom_style         atomic
+boundary           p p p
+
+# Potential
+pair_style         lj/cut 10
+pair_modify        tail yes
+
+# Read the data file that already contains the system setup
+read_data          LJ_liquid_01.data  
+
+
+group           1 type 1
+group           2 type 2
+
+mass 		1 39.9548
+mass 		2 39.9548
+
+# interaction coefficients (system F: eps12 = 1.01 x sqrt(eps11 eps22), sigma12 = (sigma11 + sigma22)/2)
+pair_coeff	1 1 0.238122 3.405
+pair_coeff	2 2 0.238122 4.00588235
+pair_coeff	1 2 0.24050322 3.70544118
+
+
+# Neighbor list setup
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes page 1000000 one 20000
+timestep        1
+
+# Initialization
+velocity        all create 88.0 175755      # initial velocities at 88 K; use a different seed for each replicate
+
+# minimization 
+minimize        1e-6 1e-4 10000 1000000
+
+
+
+# Fix NPT
+fix 1 all npt temp 88 88 100.0 iso 1.0 1.0 1000.0
+thermo             1000    # Thermo output frequency
+
+# Dump atomic coordinates (id, element type, and x, y, z coordinates) for the entire system
+
+# Defining properties to output
+variable    step                                equal step
+variable    volume                              equal vol
+variable    density                             equal density
+variable    temp                                equal temp
+variable    press                               equal press
+variable    ke                                  equal ke
+variable    pe                                  equal pe
+variable    etotal                              equal etotal
+variable    enthalpy                            equal enthalpy
+
+
+
+
+print   "Step V Dens T P KE PE U H Ecoul Evdwl Elong Emol Epair Evdwl_intra Ecoul_intra Evdwl_inter Ecoul_inter" &
+         file Output_check_equil.txt
+fix     PRINT_results all print 1000 "$(v_step) $(v_volume) $(v_density) $(v_temp) $(v_press) &
+         $(v_ke) $(v_pe) $(v_etotal) $(v_enthalpy)" append Output_check_equil_liquid_KB_check.txt title ""
+
+# Trajectory output for visualization (XYZ format)
+dump 1 all xyz 100000 ar_crystal_melt_start.xyz    # atomic positions every 100,000 steps (0.1 ns), XYZ format
+
+run 10000000
+
+
+write_data      ar_crystal_melt_start.data
+
+
+

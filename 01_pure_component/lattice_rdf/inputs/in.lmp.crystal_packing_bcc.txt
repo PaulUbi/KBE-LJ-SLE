@@ -1,0 +1,85 @@
+# Lennard-Jones argon: bcc lattice test of SI Fig. S2 (RDF before and after NPT at 50 K, 1 atm)
+
+# Cell label for filenames (must be a string variable)
+variable        CELL string bcc
+
+# General setup
+units           real
+atom_style      atomic
+boundary        p p p
+
+# System setup
+lattice            bcc 4.264172498        
+region             box block 0.1 9.1 0.1 9.1 0.1 14.1
+create_box         1 box
+create_atoms       1 box
+mass               1 39.9548      # Argon mass
+
+# Potential
+pair_style      lj/cut 10
+pair_modify     tail yes 
+pair_coeff      1 1 0.238122 3.405   # Argon-Lennard-Jones parameters
+
+# Neighbor list setup
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes page 1000000 one 20000
+timestep        1
+
+# Initialization
+velocity        all create 50.0 152586    # Initial velocity for temperature control (Fig. S2 run: 50 K)
+
+# Minimization 
+minimize        1e-6 1e-4 10000 1000000
+
+# -----------------------------
+# RDF trajectory BEFORE NPT
+# (perfect/minimized crystal)
+# -----------------------------
+# One-frame dump of the minimized fcc structure
+dump            rdf_before all custom 1 rdf_before_bcc_final.lmp id element xu yu zu
+dump_modify     rdf_before element Ar
+run             0
+undump          rdf_before
+
+# -----------------------------
+# NPT simulation
+# -----------------------------
+fix 1 all npt temp 50.0 50.0 100.0 aniso 1.0 1.0 1000.0   # Fig. S2: 50 K
+thermo             1000    # Thermo output frequency
+
+# Thermodynamic variables for logging
+variable    step        equal step
+variable    volume      equal vol
+variable    density     equal density
+variable    temp        equal temp
+variable    press       equal press
+variable    ke          equal ke
+variable    pe          equal pe
+variable    etotal      equal etotal
+variable    enthalpy    equal enthalpy
+
+print   "Step V Dens T P KE PE U H Ecoul Evdwl Elong Emol Epair Evdwl_intra Ecoul_intra Evdwl_inter Ecoul_inter" &
+         file Output_check_equil.txt
+
+fix     PRINT_results all print 1000 "$(v_step) $(v_volume) $(v_density) $(v_temp) $(v_press) &
+         $(v_ke) $(v_pe) $(v_etotal) $(v_enthalpy)" append Output_check_equil_crystal_bcc.txt title ""
+
+# Trajectory output for visualization (XYZ)
+dump 1 all xyz 200000 ar_crystal.xyz    # Visualization trajectory (optional for TRAVIS)
+
+# -----------------------------
+# RDF trajectory DURING/AFTER NPT
+# -----------------------------
+# This dump will be used by TRAVIS to compute the RDF of the equilibrated system
+dump            rdf_after all custom 100000 rdf_after_bcc_final.lmp id element xu yu zu
+dump_modify     rdf_after element Ar
+
+run 3000000
+
+undump          rdf_after
+unfix           PRINT_results
+unfix           1
+
+write_data      ar_crystal.data
+
+

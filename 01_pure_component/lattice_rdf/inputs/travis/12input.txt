@@ -1,0 +1,44 @@
+! TRAVIS input file
+! Created with TRAVIS version compiled at Jul  3 2025 13:18:18
+! Source code version: Jul 29 2022
+! Input file written at Fri Dec 12 12:08:24 2025.
+! Use the advanced mode until the analysis selection menu (y/n)? [no] 
+
+! Use these values (y) or enter different values (n)? [yes] 
+
+! Update cell geometry in every time step (i.e., NPT ensemble) (y) or use fixed cell (n)? [yes] 
+
+! Exclude Ar atoms from bond recognition (y/n)? [yes] 
+
+! Create images of the structural formulas (y/n)? [no] 
+
+! Accept these molecules (y) or change something (n)? [yes] 
+
+! Which functions to compute (comma separated)?
+rdf
+! Use the advanced mode for the main part (y/n)? [no] 
+
+! Perform this observation intramolecular (within the reference molecule) (0) or intermolecular (1)? [1] 
+
+! Take reference atom(s) from RM Ar (0) or from OM Ar (1)? [0] 
+
+! Take observed atom(s) from RM Ar (0) or from OM Ar (1)? [1] 
+
+! Enter the maximal radius of this RDF (in pm): [2400.0] 
+
+! Enter the resolution (bin count) for this RDF: [720] 
+
+! Correct radial distribution for this RDF (y/n)? [yes] 
+
+! Save temporal development for this observation (y/n)? [no] 
+
+! Add a condition to this observation (y/n)? [no] 
+
+! Add another observation (y/n)? [no] 
+
+! In which trajectory frame to start processing the trajectory? [1] 
+
+! How many trajectory frames to read (from this position on)? [all] 
+
+! Use every n-th read trajectory frame for the analysis: [1] 
+

@@ -1,0 +1,64 @@
+# =====================================================================
+# Crystal: <H> and Cp from NPT fluctuations at (TEMP, 1 atm)
+# Method: Aimoli, Maginn, Abreu, Fluid Phase Equilib. 368 (2014), Eq. 5 (Eq. 9 of the paper)
+# Settings of the main-text protocol (Table 4); temperature, velocity
+# seed and component are passed on the command line so that
+# independent replicates can be run (see submit_cp_species.sh):
+#   lmp -in in.cp_crystal.lmp -var TEMP 82.5 -var SEED 11111 -var TAG comp1_r1
+# Component 2:  add  -var SIG 4.006 -var LAT 6.40   (and -var EPS ... if needed)
+# =====================================================================
+variable        TEMP  index 82.5        # K  (= T_m of this component)
+variable        SEED  index 152586      # velocity seed (one per replicate)
+variable        TAG   index comp1_r1    # label used in all output file names
+variable        EPS   index 0.238122    # kcal/mol
+variable        SIG   index 3.405       # A
+variable        LAT   index 5.44        # fcc lattice constant used to build the crystal (A)
+variable        NEQ   index 5000000     # 5 ns equilibration
+variable        NPROD index 20000000    # 20 ns production
+variable        PSET  equal 1.0         # set-point pressure (atm)
+
+units           real
+atom_style      atomic
+boundary        p p p
+
+# fcc, 12 x 12 x 12 cells = 6912 atoms
+lattice         fcc ${LAT}
+region          box block 0 12 0 12 0 12
+create_box      1 box
+create_atoms    1 box
+mass            1 39.948
+
+pair_style      lj/cut 10.0
+pair_modify     tail yes
+pair_coeff      1 1 ${EPS} ${SIG}
+
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes
+timestep        1.0
+
+# Eq. 9 (Aimoli Eq. 5) variables (H_conf built with the SET-POINT pressure)
+variable        U_conf equal pe
+variable        V      equal vol
+variable        H_conf equal v_U_conf+(v_PSET*vol*1.4584e-5)   # atm*A^3 -> kcal/mol
+variable        UH     equal v_U_conf*v_H_conf
+variable        VH     equal v_V*v_H_conf
+
+thermo          10000
+thermo_style    custom step temp press vol pe ke etotal density
+
+minimize        1e-6 1e-4 10000 1000000
+reset_timestep  0
+velocity        all create ${TEMP} ${SEED} mom yes rot yes dist gaussian
+
+# Step 1: NPT equilibration
+fix             EQ all npt temp ${TEMP} ${TEMP} 100.0 iso ${PSET} ${PSET} 1000.0
+run             ${NEQ}
+unfix           EQ
+reset_timestep  0
+
+# Step 2: NPT production, instantaneous samples every 0.5 ps
+fix             PR all npt temp ${TEMP} ${TEMP} 100.0 iso ${PSET} ${PSET} 1000.0
+fix             CP all ave/time 500 1 500 v_U_conf v_H_conf v_V v_UH v_VH &
+                file cp_fluctuations_crystal_${TAG}.txt
+run             ${NPROD}
+write_data      cp_crystal_${TAG}_final.data nocoeff

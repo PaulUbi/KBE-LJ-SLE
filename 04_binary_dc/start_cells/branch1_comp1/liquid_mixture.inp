@@ -1,0 +1,26 @@
+#
+# A mixture of type_1 and type_2
+#
+
+# All the atoms from diferent molecules will be separated at least 2.0
+# Anstroms at the solution.
+
+tolerance 2.0
+
+# The file type of input and output files is PDB
+
+filetype pdb
+
+# The name of the output file
+
+output liquid_mix.pdb
+
+structure type_1mix.pdb 
+  number 4082 
+  inside box 0. 0. 0. 49.0 49.0 78.0
+end structure
+
+structure type_2mix.pdb
+  number 454
+  inside box 0. 0. 0. 49.0 49.0 78.0
+end structure

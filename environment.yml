@@ -1,0 +1,19 @@
+name: kbe-lj-sle
+# Versions used for the paper. sgtpy 0.0.23 declares numpy>=2 but runs with numpy 1.26.4; install it without
+# dependencies after creating this environment (see README, Installation):  pip install --no-deps sgtpy==0.0.23
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy=1.26.4
+  - scipy=1.13.1
+  - pandas=2.2.2
+  - matplotlib=3.9.2
+  - jupyter
+  - pillow=10.4
+  - numba=0.60.0        # needed by sgtpy
+  - openpyxl            # needed by sgtpy
+  - pymupdf=1.28        # renders PDFs for verify_figures.py
+  - pip
+# sgtpy==0.0.23 (SAFT-VR Mie comparison curves and Fig. S11): pip install --no-deps sgtpy==0.0.23
+# Optional, Figs. 4 and 5 (renders): ovito>=3.10 (pip install ovito), in a separate environment if preferred.

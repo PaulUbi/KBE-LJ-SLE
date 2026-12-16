@@ -1,0 +1,127 @@
+## Lennard-Jones binary mixture -- direct-coexistence (DC) simulation
+## Component-1 liquidus branch: crystal of component 1 in contact with the
+## liquid mixture at overall mole fraction x2 = 0.1, 0.2, 0.3.
+##
+## Parameterized template. All run-specific settings are "index" variables,
+## which are overridden from the command line, e.g.
+##
+##   lmp -in in.dc_template.lmp -var TEMP 76 -var DATAFILE data_file_01.data \
+##       -var EPS12 0.24050322 -var TAG k1.01_x01_T76
+##
+## Values set on the command line take precedence over the defaults below.
+## The driver script run_dc_sweep.sh generates one run directory per
+## ( (1-k), x2, T ) combination and launches this input with the right values.
+
+# ---------------------------------------------------------------------
+# Run-specific parameters (defaults; overridden by -var on command line)
+# ---------------------------------------------------------------------
+variable        TEMP      index 76                  # K
+variable        DATAFILE  index data_file_01.data   # two-phase starting configuration
+variable        EPS12     index 0.24050322          # cross well depth = (1-k) * sqrt(eps11*eps22), kcal/mol
+variable        TAG       index run                 # label used in output file names
+variable        NSTEPS    index 70000000            # 70 ns at 1 fs
+variable        NDUMP     index 100000              # trajectory frame interval (steps)
+
+# Averaging controls for density / temperature profiles
+variable        NEVERY  equal 1000
+variable        NREPEAT equal 10
+variable        NFREQ   equal 10000
+
+# ---------------------------------------------------------------------
+# General setup
+# ---------------------------------------------------------------------
+units           real
+atom_style      atomic
+boundary        p p p
+
+# ---------------------------------------------------------------------
+# Potential
+# ---------------------------------------------------------------------
+pair_style      lj/cut 10
+pair_modify     tail yes
+
+read_data       ${DATAFILE}
+
+group           1 type 1
+group           2 type 2
+
+mass            1 39.9548
+mass            2 39.9548
+
+# Pure-component parameters are fixed; only the cross well depth varies
+# with (1-k). sigma12 = (3.405 + 4.00588235)/2 = 3.70544118 A.
+pair_coeff      1 1 0.238122 3.405
+pair_coeff      2 2 0.238122 4.00588235
+pair_coeff      1 2 ${EPS12} 3.70544118
+
+# ---------------------------------------------------------------------
+# Neighbor list and timestep
+# ---------------------------------------------------------------------
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes page 1000000 one 20000
+timestep        1
+
+# ---------------------------------------------------------------------
+# Energy minimization of the starting configuration
+# (done BEFORE velocities and the barostat are set up; fix npt is not
+#  applied during minimization in any case)
+# ---------------------------------------------------------------------
+minimize        1e-6 1e-4 10000 1000000
+
+# ---------------------------------------------------------------------
+# Initial velocities
+# ---------------------------------------------------------------------
+velocity        all create ${TEMP} 1 mom yes rot yes dist gaussian
+
+# ---------------------------------------------------------------------
+# Profiles along the interface normal (z), 100 bins
+# ---------------------------------------------------------------------
+variable        nbins    index 100
+variable        fraction equal 1.0/v_nbins
+
+compute         cchunk all chunk/atom bin/1d z lower ${fraction} units reduced
+
+fix             Temp_all all ave/chunk ${NEVERY} ${NREPEAT} ${NFREQ} cchunk temp           file Temp_profile_${TEMP}_final_check.txt
+fix             rho_all  all ave/chunk ${NEVERY} ${NREPEAT} ${NFREQ} cchunk density/number file density_${TEMP}.txt
+fix             rho_1    1   ave/chunk ${NEVERY} ${NREPEAT} ${NFREQ} cchunk density/number file density_1_${TEMP}.txt
+fix             rho_2    2   ave/chunk ${NEVERY} ${NREPEAT} ${NFREQ} cchunk density/number file density_2_${TEMP}.txt
+
+# ---------------------------------------------------------------------
+# NPT: pressure coupling along z only (interface normal), 1 atm
+# ---------------------------------------------------------------------
+fix             relax_npt all npt temp ${TEMP} ${TEMP} 100.0 z 1.0 1.0 1000 tchain 3 pchain 3
+thermo          1000
+
+# ---------------------------------------------------------------------
+# Thermodynamic output (same columns as the pure-component DC runs)
+# ---------------------------------------------------------------------
+variable        step     equal step
+variable        volume   equal vol
+variable        density  equal density
+variable        temp     equal temp
+variable        press    equal press
+variable        ke       equal ke
+variable        pe       equal pe
+variable        etotal   equal etotal
+variable        enthalpy equal enthalpy
+
+fix             PRINT_results all print 1000 &
+                "$(v_step) $(v_volume) $(v_density) $(v_temp) $(v_press) $(v_ke) $(v_pe) $(v_etotal) $(v_enthalpy)" &
+                append ar_simulation_${TEMP}.txt title "# step vol density temp press ke pe etotal enthalpy"
+
+# ---------------------------------------------------------------------
+# Trajectory for visualization in OVITO
+# LAMMPS "custom" dump format: OVITO reads it natively, and unlike XYZ
+# it stores the box bounds in every frame, so the z-fluctuation of the
+# NPT box is reproduced and the two species can be colored by type.
+# Frame every NDUMP steps: 70 M steps / 100 000 = 700 frames per run.
+# ---------------------------------------------------------------------
+dump            traj all custom ${NDUMP} traj_${TEMP}.lammpstrj id type x y z
+dump_modify     traj sort id
+
+# ---------------------------------------------------------------------
+# Production
+# ---------------------------------------------------------------------
+run             ${NSTEPS}
+
+unfix           relax_npt

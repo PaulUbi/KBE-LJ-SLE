@@ -1,0 +1,126 @@
+## Lennard-Jones Argon — Combined equilibration + production
+## Usage:
+##   lmp -in lj_argon_run.in \
+##       -var comp      09        \
+##       -var run_id    1         \
+##       -var vel_seed  175778    \
+##       -var lj_label  xi100     \
+##       -var eps_11    0.238122  \
+##       -var sig_11    3.405     \
+##       -var eps_22    0.238122  \
+##       -var sig_22    4.00588235 \
+##       -var eps_12    0.238122  \
+##       -var sig_12    3.70544118
+##
+## comp      : zero-padded composition label  (01 – 09)
+## run_id    : replicate index                (1, 2, 3)
+## vel_seed  : integer seed for velocity init
+## lj_label  : short tag for this parameter set, used in output filenames
+##             (e.g. xi100, xi102, xi104)
+## eps_*/sig_*: pair interaction parameters passed from the submit script
+
+# ─────────────────────────────────────────────────────────────────────────────
+# GENERAL SETUP
+# ─────────────────────────────────────────────────────────────────────────────
+units              real
+atom_style         atomic
+boundary           p p p
+
+pair_style         lj/cut 10
+pair_modify        tail yes
+
+read_data          LJ_liquid_${comp}.data
+
+group              1 type 1
+group              2 type 2
+
+mass               1 39.9548
+mass               2 39.9548
+
+# Interaction coefficients — values injected by the submit script
+pair_coeff         1 1  ${eps_11}  ${sig_11}
+pair_coeff         2 2  ${eps_22}  ${sig_22}
+pair_coeff         1 2  ${eps_12}  ${sig_12}
+
+# Neighbour list
+neighbor           2.0 bin
+neigh_modify       delay 0 every 1 check yes page 1000000 one 20000
+timestep           1
+
+# Assign velocities with the replicate-specific seed
+velocity           all create 88.0 ${vel_seed}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# COMMON THERMO VARIABLES  (defined once, reused in both stages)
+# ─────────────────────────────────────────────────────────────────────────────
+variable    vstep     equal step
+variable    vvol      equal vol
+variable    vdens     equal density
+variable    vtemp     equal temp
+variable    vpress    equal press
+variable    vke       equal ke
+variable    vpe       equal pe
+variable    vetotal   equal etotal
+variable    venthalpy equal enthalpy
+
+# ─────────────────────────────────────────────────────────────────────────────
+# STAGE 1 — ENERGY MINIMISATION
+# ─────────────────────────────────────────────────────────────────────────────
+minimize    1e-6 1e-4 10000 1000000
+
+# ─────────────────────────────────────────────────────────────────────────────
+# STAGE 2 — NPT EQUILIBRATION
+# ─────────────────────────────────────────────────────────────────────────────
+fix         NPT_equil all npt temp 88 88 100.0 iso 1.0 1.0 1000.0
+thermo      1000
+
+print       "Step V Dens T P KE PE U H" &
+            file Output_equil_${lj_label}_comp${comp}_run${run_id}.txt
+
+fix         PRINT_equil all print 1000 &
+            "$(v_vstep) $(v_vvol) $(v_vdens) $(v_vtemp) $(v_vpress) $(v_vke) $(v_vpe) $(v_vetotal) $(v_venthalpy)" &
+            append Output_equil_${lj_label}_comp${comp}_run${run_id}.txt title ""
+
+dump        equil_traj all xyz 100000 equil_traj_${lj_label}_comp${comp}_run${run_id}.xyz
+
+run         10000000
+
+# Clean up NPT stage
+undump      equil_traj
+unfix       PRINT_equil
+unfix       NPT_equil
+
+write_data  ar_crystal_melt_${lj_label}_comp${comp}_run${run_id}.data
+
+# ─────────────────────────────────────────────────────────────────────────────
+# STAGE 3 — ENERGY MINIMISATION (before production)
+# ─────────────────────────────────────────────────────────────────────────────
+minimize    1e-6 1e-4 10000 1000000
+
+# ─────────────────────────────────────────────────────────────────────────────
+# STAGE 4 — NVT PRODUCTION
+# ─────────────────────────────────────────────────────────────────────────────
+fix         NVT_prod all nvt temp 88.0 88.0 100.0
+thermo      1000
+
+print       "Step V Dens T P KE PE U H" &
+            file Output_prod_${lj_label}_comp${comp}_run${run_id}.txt
+
+fix         PRINT_prod all print 1000 &
+            "$(v_vstep) $(v_vvol) $(v_vdens) $(v_vtemp) $(v_vpress) $(v_vke) $(v_vpe) $(v_vetotal) $(v_venthalpy)" &
+            append Output_prod_${lj_label}_comp${comp}_run${run_id}.txt title ""
+
+dump        prod_traj  all xyz    5000000 ar_crystal_melt_final_${lj_label}_comp${comp}_run${run_id}.xyz
+dump        KBI_traj   all xyz     100000 KBI_dump_${lj_label}_comp${comp}_run${run_id}.xyz
+dump        rdf_dump   all custom  100000 rdf_dump_KBI0_${lj_label}_comp${comp}_run${run_id}.lmp &
+                       id element xu yu zu
+dump_modify rdf_dump element Ar He
+
+run         7000000
+
+# Clean up NVT stage
+unfix       NVT_prod
+unfix       PRINT_prod
+undump      prod_traj
+undump      KBI_traj
+undump      rdf_dump

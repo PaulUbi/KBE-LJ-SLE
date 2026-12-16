@@ -1,0 +1,7 @@
+# Tm_ratefit and Tm_ratefit_err: secondary estimate (zero crossing of the interface-motion rate dPE/dt vs T), not used in the paper. The paper uses the bracket: crystal grows at T_crystal, melts at T_liquid (T_m = 82.5 +- 0.5 K for every box size; SI Table S4).
+case,N,Lx,Lz,T_crystal,T_liquid,Tm_ratefit,Tm_ratefit_err,temps
+A1_6x6x14,4032,32.8592,167.6405,82.0000,83.0000,83.0727,0.2405,80 81 82 83 84 85
+base_9x9x14,9072,49.2939,167.6139,82.0000,83.0000,82.7769,0.1105,80 81 82 83 84 85
+A2_12x12x14,16128,65.7249,167.6332,82.0000,83.0000,83.0828,0.1540,80 81 82 83 84 85
+B1_9x9x28,18144,49.2894,331.3460,82.0000,83.0000,82.9166,0.0883,80 81 82 83 84 85
+A3_16x16x14,28672,87.6295,167.6726,82.0000,83.0000,82.8550,0.0326,80 81 82 83 84 85

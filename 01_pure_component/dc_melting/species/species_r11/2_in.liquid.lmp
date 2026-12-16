@@ -1,0 +1,74 @@
+## Step 2: liquid slab with the SAME x-y cross-section as the crystal (4536 atoms)
+## A defect-free periodic crystal can be superheated well above T_m, so a lattice heated only a few
+## kelvin above T_m may stay partly crystalline. The crystal is therefore expanded along z to a
+## liquid-like density and heated to THOT (far above melting) at constant volume, which destroys all
+## crystalline order; it is then cooled to TLIQ and relaxed at 1 atm along z only (x and y stay
+## equal to the crystal's).
+## Run:  mpirun -np 64 lmp_mpi -in 2_in.liquid.lmp -var TLIQ 84 -var EPS 0.238122 -var SIG 4.00588235
+
+variable        TLIQ   index 84
+variable        EPS    index 0.238122       # kcal/mol
+variable        SIG    index 4.00588235     # A  (= 3.405/0.85, as in the mixture simulations)
+variable        THOT   index 200
+variable        ZSCALE index 1.18          # ~ rho(solid)/rho(liquid); only a starting guess
+variable        NMELT  index 500000
+variable        NCOOL  index 500000
+variable        NEQ    index 500000
+variable        NAVG   index 500000
+
+units           real
+atom_style      atomic
+boundary        p p p
+
+pair_style      lj/cut 10
+pair_modify     tail yes
+read_data       crystal.data
+pair_coeff      1 1 ${EPS} ${SIG}
+
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes
+timestep        1
+thermo          1000
+thermo_style    custom step temp press pe density lx ly lz
+
+# (a) expand along z and melt at THOT, constant volume
+velocity        all create ${THOT} 4928459 mom yes rot yes dist gaussian
+fix             1 all nvt temp ${THOT} ${THOT} 100.0
+fix             2 all deform 1 z scale ${ZSCALE} remap x
+run             100000
+unfix           2
+compute         msd all msd
+variable        msd equal c_msd[4]
+thermo_style    custom step temp press pe density lz c_msd[4]
+run             ${NMELT}
+print           "MELT CHECK: MSD at ${THOT} K over ${NMELT} fs = ${msd} A^2 (liquid: >> sigma^2 = 16.0 A^2 for sigma = 4.006 A)"
+unfix           1
+
+# (b) cool to TLIQ, constant volume
+fix             1 all nvt temp ${THOT} ${TLIQ} 100.0
+run             ${NCOOL}
+unfix           1
+
+# (c) relax the density at 1 atm along z only (x, y fixed to the crystal cross-section)
+fix             1 all npt temp ${TLIQ} ${TLIQ} 100.0 z 1.0 1.0 1000.0
+run             ${NEQ}
+uncompute       msd
+thermo_style    custom step temp press pe density lx ly lz
+reset_timestep  0                          # fix ave/time averages over windows that end on multiples of NAVG
+variable        lz equal lz
+variable        NREP equal floor(${NAVG}/10)
+fix             avg all ave/time 10 ${NREP} ${NAVG} v_lz
+run             ${NAVG}
+variable        LZ equal f_avg
+variable        LZf equal ${LZ}
+unfix           1
+unfix           avg
+change_box      all z final 0.0 ${LZf} remap units box
+
+# (d) short NVT relaxation in the averaged box
+fix             1 all nvt temp ${TLIQ} ${TLIQ} 100.0
+run             100000
+unfix           1
+
+print           "LIQUID  T = ${TLIQ} K   Lz = ${LZf} A"
+write_data      liquid.data nocoeff

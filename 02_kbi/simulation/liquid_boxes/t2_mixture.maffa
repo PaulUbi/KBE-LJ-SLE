@@ -1,0 +1,71 @@
+! PACKMOL: 
+PACKMOL auto_box inside box 0. 0. 0. 3.77976314968 3.77976314968 3.77976314968 
+LJ_FLUID 2
+
+# Force field for Lennard-Jones (LJ) fluid
+FORCEFIELD TYPE_2 
+
+! SETTING: 
+!! vdw_scaling: van der Waals interaction scaling coefficients for bonded atoms
+!!! scale_12 (float): scale factor for 1-2 interactions
+!!! scale_13 (float): scale factor for 1-3 interactions
+!!! scale_14 (float): scale factor for 1-4 interactions
+!! vdw_cutoff: 
+!!! style (str, ('cut', 'shift', 'correct')): cutoff style
+!!! cutoff (float, angstrom): cutoff distance
+!! vdw_switch: 
+!!! style (str, ('charmm',)): switch style
+!!! switch_inner (float, angstrom): inner switch distance
+!!! switch_outer (float, angstrom): outer switch distance
+!! vdw_mix: 
+!!! style (str, ('LJ',)): interaction style
+!!! mixrule (str, ('LB', 'geometric')): mixing rule
+!! charge_scaling: charge interaction scaling coefficients for bonded atoms
+!!! scale_12 (float): scale factor for 1-2 interactions
+!!! scale_13 (float): scale factor for 1-3 interactions
+!!! scale_14 (float): scale factor for 1-4 interactions
+!! charge_cutoff: 
+!!! style (str, ('cut', 'ewald')): cutoff style
+!!! cutoff (float, angstrom): cutoff distance
+SETTING  ! 5
+  vdw_scaling 0.0000 0.0000 0.5000 
+  vdw_cutoff correct 12.0 
+  vdw_mix LJ LB 
+  charge_scaling 0.0000 0.0000 0.8333 
+  charge_cutoff ewald 12.0 
+
+! ATOM: 
+!! index (int): atom index
+!! name (str): atom name (required)
+!! mass (float, amu): atomic mass
+!! element (str): element symbol
+!! epsilon (float, Ken): LJ well depth
+!! sigma (float, angstrom): LJ zero-energy distance
+ATOM name mass element epsilon sigma ! 1
+  he    1.000 He   0.2 2.353  ! 1 
+
+# Force field originally built via Antechamber using GAFF
+# (Generalized Amber Force Field) by yzhang19 on 2013-06-28.
+# For AMBER-style impropers, atom #3 is the central atom.
+MOLECULE LJ_FLUID 
+
+! ATOM: 
+!! index (int): atom index
+!! name (str): atom name (required)
+!! type (str): atomtype name
+!! charge (float, e): partial atomic charge
+!! x (float, angstrom): atom coordinate
+!! y (float, angstrom): atom coordinate
+!! z (float, angstrom): atom coordinate
+ATOM name type charge x y z ! 1
+ He1   he  0.000000     -1.11900    0.05950    -0.01500  ! 1
+
+! CONFIGURATION: 
+!! molecule (str): molecule name
+!! mol_num (int): molecule number
+!! name (str): atom name (required)
+!! x (float, angstrom): atom coordinate
+!! y (float, angstrom): atom coordinate
+!! z (float, angstrom): atom coordinate
+CONFIGURATION molecule mol_num name x y z ! 2
+LJ_FLUID    1  He1   -1.11900    0.05950   -0.01500  ! 1

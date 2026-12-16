@@ -1,0 +1,27 @@
+# PACKMOL input: binary-DC start cell of branch 1 (component-1 crystal + binary liquid), step 4 of ../README.md.
+# Crystal slab (ar_crystal.xyz) at -75.5 < z < 0 A, liquid (ar_crystal_melt_start_final.xyz) at 2 < z < 86.2 A,
+# 49 x 49 A cross-section -> LJ_interface_box.xyz, converted to data_file_XX.data with Processing.ipynb.
+#
+# All atoms from different molecules will be at least 2.0 Angstroms apart
+# from each other at the solution.
+
+tolerance 2.0
+
+# The files are in the simple Molden-xyz format
+
+filetype xyz
+
+# The name of the output file.
+
+output LJ_interface_box.xyz
+
+
+structure ar_crystal.xyz
+  number 1 
+  inside box 0.0 0.0 -75.5 49.0 49.0 0.
+end structure
+
+structure ar_crystal_melt_start_final.xyz
+  number 1 
+  inside box 0.0 0.0 2.0 49.0 49.0 86.2
+end structure

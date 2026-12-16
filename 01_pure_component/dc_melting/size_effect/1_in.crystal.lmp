@@ -1,0 +1,58 @@
+## Step 1: fcc Ar crystal slab (NX x NX x NZ unit cells, 4*NX*NX*NZ atoms), relaxed at TCRYST and 1 atm
+## Size study: NX and NZ come from the command line (base case 9 x 9 x 14 = 4536 atoms).
+## NPT with x and y coupled (square cross-section); the box is then set to its time-averaged
+## size and relaxed briefly in NVT before crystal.data is written.
+## Run:  mpirun -np 64 lmp_mpi -in 1_in.crystal.lmp -var TCRYST 82.5 -var NX 9 -var NZ 14   (via run_size_effect.sh)
+
+variable        TCRYST index 85
+variable        NX     index 9             # unit cells along x and y (cross-section)
+variable        NZ     index 14            # unit cells along z (slab thickness)
+variable        NEQ    index 500000        # NPT equilibration (fs)
+variable        NAVG   index 500000        # NPT averaging of the box lengths (fs)
+
+units           real
+atom_style      atomic
+boundary        p p p
+
+lattice         fcc 5.4
+region          box block 0 ${NX} 0 ${NX} 0 ${NZ}
+create_box      1 box
+create_atoms    1 box
+mass            1 39.948
+
+pair_style      lj/cut 10
+pair_modify     tail yes
+pair_coeff      1 1 0.238122 3.405
+
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes
+timestep        1
+
+velocity        all create ${TCRYST} 152586 mom yes rot yes dist gaussian
+fix             1 all npt temp ${TCRYST} ${TCRYST} 100.0 aniso 1.0 1.0 1000.0 couple xy
+thermo          1000
+thermo_style    custom step temp press pe density lx ly lz
+run             ${NEQ}
+
+# time-averaged box lengths
+reset_timestep  0                          # fix ave/time averages over windows that end on multiples of NAVG
+variable        lx equal lx
+variable        lz equal lz
+variable        NREP equal floor(${NAVG}/10)
+fix             avg all ave/time 10 ${NREP} ${NAVG} v_lx v_lz
+run             ${NAVG}
+variable        LX equal f_avg[1]
+variable        LZ equal f_avg[2]
+variable        LXf equal ${LX}
+variable        LZf equal ${LZ}
+unfix           1
+unfix           avg
+change_box      all x final 0.0 ${LXf} y final 0.0 ${LXf} z final 0.0 ${LZf} remap units box
+
+# short NVT relaxation in the averaged box
+fix             2 all nvt temp ${TCRYST} ${TCRYST} 100.0
+run             100000
+unfix           2
+
+print           "CRYSTAL  T = ${TCRYST} K   Lx = Ly = ${LXf} A   Lz = ${LZf} A"
+write_data      crystal.data nocoeff

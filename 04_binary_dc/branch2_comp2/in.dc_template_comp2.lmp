@@ -1,0 +1,121 @@
+## Lennard-Jones binary mixture -- direct-coexistence (DC) simulation
+## Component-2 liquidus branch: crystal of component 2 (sigma = 4.006 A)
+## in contact with the liquid mixture at overall x2 = 0.7, 0.8, 0.9.
+##
+## NOTE ON ATOM TYPES: in the component-2 data files the LAMMPS types are
+## the reverse of the component-1 files --
+##     type 1 = sigma 4.00588235 A  (the paper's component 2, the crystal)
+##     type 2 = sigma 3.405 A       (the paper's component 1)
+## The same assignment is used in every component-2 start cell and run.
+## Consequently density_1_<T>.txt is the profile of the paper's
+## COMPONENT 2 in these runs, and density_2_<T>.txt is component 1.
+##
+## Parameterized template; run-specific settings are "index" variables
+## overridden from the command line (see run_dc_sweep.sh).
+
+# ---------------------------------------------------------------------
+# Run-specific parameters (defaults; overridden by -var on command line)
+# ---------------------------------------------------------------------
+variable        TEMP      index 74                  # K
+variable        DATAFILE  index data_file_09.data   # two-phase starting configuration
+variable        EPS12     index 0.24050322          # cross well depth = (1-k) * sqrt(eps11*eps22), kcal/mol
+variable        TAG       index run                 # label used in output file names
+variable        NSTEPS    index 100000000           # 100 ns at 1 fs
+variable        NDUMP     index 100000              # trajectory frame interval (steps)
+
+# Averaging controls for density profiles
+variable        NEVERY  equal 1000
+variable        NREPEAT equal 10
+variable        NFREQ   equal 10000
+
+# ---------------------------------------------------------------------
+# General setup
+# ---------------------------------------------------------------------
+units           real
+atom_style      atomic
+boundary        p p p
+
+# ---------------------------------------------------------------------
+# Potential
+# ---------------------------------------------------------------------
+pair_style      lj/cut 10
+pair_modify     tail yes
+
+read_data       ${DATAFILE}
+
+group           1 type 1
+group           2 type 2
+
+mass            1 39.9548
+mass            2 39.9548
+
+# Type assignment of the component-2 start cells (see note above).
+pair_coeff      1 1 0.238122 4.00588235
+pair_coeff      2 2 0.238122 3.405
+pair_coeff      1 2 ${EPS12} 3.70544118
+
+# ---------------------------------------------------------------------
+# Neighbor list and timestep
+# ---------------------------------------------------------------------
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes page 1000000 one 20000
+timestep        1
+
+# ---------------------------------------------------------------------
+# Energy minimization of the starting configuration
+# ---------------------------------------------------------------------
+minimize        1e-6 1e-4 10000 1000000
+
+# ---------------------------------------------------------------------
+# Initial velocities
+# ---------------------------------------------------------------------
+velocity        all create ${TEMP} 1 mom yes rot yes dist gaussian
+
+# ---------------------------------------------------------------------
+# Number-density profiles along the interface normal (z), 250 bins
+# ---------------------------------------------------------------------
+variable        nbins    index 250
+variable        fraction equal 1.0/v_nbins
+
+compute         cchunk all chunk/atom bin/1d z lower ${fraction} units reduced
+
+fix             rho_all all ave/chunk ${NEVERY} ${NREPEAT} ${NFREQ} cchunk density/number file density_${TEMP}.txt
+fix             rho_1   1   ave/chunk ${NEVERY} ${NREPEAT} ${NFREQ} cchunk density/number file density_1_${TEMP}.txt
+fix             rho_2   2   ave/chunk ${NEVERY} ${NREPEAT} ${NFREQ} cchunk density/number file density_2_${TEMP}.txt
+
+# ---------------------------------------------------------------------
+# NPT: pressure coupling along z only (interface normal), 1 atm
+# ---------------------------------------------------------------------
+fix             relax_npt all npt temp ${TEMP} ${TEMP} 100.0 z 1.0 1.0 1000 tchain 3 pchain 3
+thermo          1000
+
+# ---------------------------------------------------------------------
+# Thermodynamic output (same columns as the pure-component DC runs)
+# ---------------------------------------------------------------------
+variable        step     equal step
+variable        volume   equal vol
+variable        density  equal density
+variable        temp     equal temp
+variable        press    equal press
+variable        ke       equal ke
+variable        pe       equal pe
+variable        etotal   equal etotal
+variable        enthalpy equal enthalpy
+
+fix             PRINT_results all print 1000 &
+                "$(v_step) $(v_volume) $(v_density) $(v_temp) $(v_press) $(v_ke) $(v_pe) $(v_etotal) $(v_enthalpy)" &
+                append ar_simulation_${TEMP}.txt title "# step vol density temp press ke pe etotal enthalpy"
+
+# ---------------------------------------------------------------------
+# Trajectory for visualization in OVITO (LAMMPS custom dump; box bounds
+# stored per frame). 100 M steps / 100 000 = 1000 frames per run.
+# ---------------------------------------------------------------------
+dump            traj all custom ${NDUMP} traj_${TEMP}.lammpstrj id type x y z
+dump_modify     traj sort id
+
+# ---------------------------------------------------------------------
+# Production
+# ---------------------------------------------------------------------
+run             ${NSTEPS}
+
+unfix           relax_npt

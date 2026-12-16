@@ -1,0 +1,31 @@
+# Binary DC points plotted in Figs. 10 (F, H, J) and 11 (O).
+# T_grow_K: temperature at which the crystal slab grew or the system crystallized completely; T_melt_K: temperature at which
+# the crystal slab melted (both read from the potential-energy traces); T_liquidus_K = (T_grow_K + T_melt_K)/2.
+# x2_liquid: liquid-phase composition at T_liquidus_K, interpolated in T (O at x2 = 0.1: extrapolated) between the coexisting runs of
+# branch*/summaries/figures_dc_dc_sweep_summary.csv (F, H, J) and system_O/liquid_composition_summary.csv (O).
+# Recompute x2_liquid with: python 04_binary_dc/dc_liquidus_points.py
+system,x2_nominal,x2_liquid,T_liquidus_K,T_grow_K,T_melt_K
+F,0.1,0.1148,77.5,74.0,81.0
+F,0.2,0.2109,71.5,64.0,79.0
+F,0.3,0.2964,68.0,62.0,74.0
+F,0.7,0.6826,69.5,62.0,77.0
+F,0.8,0.7927,75.0,71.0,79.0
+F,0.9,0.8844,79.0,77.0,81.0
+H,0.1,0.1209,76.5,72.0,81.0
+H,0.2,0.2044,71.5,64.0,79.0
+H,0.3,0.2861,68.0,62.0,74.0
+H,0.7,0.6923,69.5,62.0,77.0
+H,0.8,0.7718,73.5,68.0,79.0
+H,0.9,0.8882,79.0,77.0,81.0
+J,0.1,0.1217,76.0,70.0,82.0
+J,0.2,0.2015,71.0,64.0,78.0
+J,0.3,0.2782,68.0,62.0,74.0
+J,0.7,0.6963,69.5,62.0,77.0
+J,0.8,0.7717,73.5,68.0,79.0
+J,0.9,0.8988,79.5,78.0,81.0
+O,0.1,0.1225,76.0,72.0,80.0
+O,0.2,0.19,71.5,66.0,77.0
+O,0.3,0.2954,64.0,59.0,69.0
+O,0.7,0.7072,65.0,60.0,70.0
+O,0.8,0.79,68.5,65.0,72.0
+O,0.9,0.8921,72.5,71.0,74.0

@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the article below."
+title: "KBE-LJ-SLE: code and data for the Kirkwood-Buff Eutectic method"
+authors:
+  - family-names: Amagada
+    given-names: Paul U. C.
+    affiliation: University of Notre Dame
+  - family-names: Colón
+    given-names: Yamil J.
+    affiliation: University of Notre Dame
+  - family-names: Maginn
+    given-names: Edward J.
+    affiliation: University of Notre Dame
+repository-code: "https://github.com/PaulUbi/KBE-LJ-SLE"
+keywords:
+  - Kirkwood-Buff integrals
+  - solid-liquid equilibrium
+  - eutectic
+  - molecular dynamics
+  - Lennard-Jones mixtures
+  - activity coefficients
+version: "1.0.0"
+license:
+  - MIT
+  - CC-BY-4.0
+preferred-citation:
+  type: article
+  title: "Kirkwood-Buff Eutectic Method for Predicting Binary Solid-Liquid Equilibrium Phase Diagrams from Molecular Dynamics Simulations"
+  authors:
+    - family-names: Amagada
+      given-names: Paul U. C.
+    - family-names: Colón
+      given-names: Yamil J.
+    - family-names: Maginn
+      given-names: Edward J.
+  status: submitted

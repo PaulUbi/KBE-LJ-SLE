@@ -1,0 +1,28 @@
+{
+  "title": "KBE-LJ-SLE: code and data for the Kirkwood-Buff Eutectic method",
+  "upload_type": "software",
+  "description": "Inputs, scripts, processed data and a notebook that reproduce the figures and tables of the article \"Kirkwood-Buff Eutectic Method for Predicting Binary Solid-Liquid Equilibrium Phase Diagrams from Molecular Dynamics Simulations\". Code under the MIT license; data (processed data and figure files) under CC BY 4.0, see LICENSE-DATA.",
+  "creators": [
+    {
+      "name": "Amagada, Paul U. C.",
+      "affiliation": "University of Notre Dame"
+    },
+    {
+      "name": "Colón, Yamil J.",
+      "affiliation": "University of Notre Dame"
+    },
+    {
+      "name": "Maginn, Edward J.",
+      "affiliation": "University of Notre Dame"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "Kirkwood-Buff integrals",
+    "solid-liquid equilibrium",
+    "eutectic",
+    "molecular dynamics",
+    "Lennard-Jones mixtures",
+    "activity coefficients"
+  ]
+}

@@ -1,0 +1,51 @@
+## Step 4: direct-coexistence run at temperature TEMP, reading dc_start.data from 3_join.py.
+## NPT with the barostat on z only (x, y fixed to the crystal cross-section), 1 atm.
+## Run length NRUN steps of 1 fs: default 10 ns, the length used for all paper runs.
+## PE decreasing -> crystal grows (T < Tm); PE increasing -> crystal melts (T > Tm).
+## Run:  mpirun -np 64 lmp_mpi -in 4_in.dc.lmp -var TEMP 84 -var EPS 0.238122 -var SIG 4.00588235
+
+variable        TEMP  index 84
+variable        EPS    index 0.238122       # kcal/mol
+variable        SIG    index 4.00588235     # A  (= 3.405/0.85, as in the mixture simulations)
+variable        NRUN  index 10000000
+
+units           real
+atom_style      atomic
+boundary        p p p
+
+pair_style      lj/cut 10
+pair_modify     tail yes
+read_data       dc_start.data
+pair_coeff      1 1 ${EPS} ${SIG}
+
+neighbor        2.0 bin
+neigh_modify    delay 0 every 1 check yes
+timestep        1
+
+# close the gaps at the two interfaces, then assign velocities
+minimize        1e-6 1e-4 10000 1000000
+reset_timestep  0
+velocity        all create ${TEMP} 1 mom yes rot yes dist gaussian
+
+fix             relax_npt all npt temp ${TEMP} ${TEMP} 100.0 z 1.0 1.0 1000 tchain 3 pchain 3
+thermo          1000
+
+variable        step      equal step
+variable        volume    equal vol
+variable        density   equal density
+variable        temp      equal temp
+variable        press     equal press
+variable        ke        equal ke
+variable        pe        equal pe
+variable        etotal    equal etotal
+variable        enthalpy  equal enthalpy
+# columns: Step V Dens T P KE PE U H   (the PE column classifies each run as crystal growth or melting)
+fix             PRINT_results all print 1000 "$(v_step) $(v_volume) $(v_density) $(v_temp) $(v_press) $(v_ke) $(v_pe) $(v_etotal) $(v_enthalpy)" append dc_simulation_${TEMP}.txt title ""
+
+# snapshots for figures (box included): every 0.5 ns, first frame = starting interface
+dump            snap all custom 500000 snap_${TEMP}.lammpstrj id type x y z
+dump_modify     snap sort id
+
+run             ${NRUN}
+unfix           relax_npt
+write_data      dc_final_${TEMP}.data nocoeff
