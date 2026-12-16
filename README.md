@@ -15,6 +15,24 @@ paper. `reproduce_paper.ipynb` runs all scripts and checks each result against t
 
 ---
 
+## Requirements
+
+| Package | Version | Used for |
+|---|---|---|
+| Python | 3.12 | all scripts |
+| numpy | 1.26.4 | all scripts |
+| scipy | 1.13.1 | fits, integration, statistics |
+| pandas | 2.2.2 | tables |
+| matplotlib | 3.9.2 | all figures |
+| pillow | 10.4 | image handling |
+| pymupdf | 1.28 | figure comparison (`verify_figures.py`) |
+| numba | 0.60.0 | required by sgtpy |
+| openpyxl | any | required by sgtpy |
+| sgtpy | 0.0.23 | SAFT-VR Mie comparison curves, Fig. S11 |
+| jupyter | any | `reproduce_paper.ipynb` |
+| OVITO (optional) | ≥ 3.10 | rendered Figs. 4 and 5 |
+| LAMMPS | 10 Sep 2025 | the simulations (not needed to reproduce the figures and tables) |
+
 ## Installation
 
 ```bash
