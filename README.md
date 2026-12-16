@@ -44,8 +44,8 @@ pip install --no-deps sgtpy==0.0.23
 sgtpy 0.0.23 declares `numpy>=2`, but the paper's results were computed with numpy 1.26.4; a plain `pip install sgtpy`
 upgrades numpy to 2.x, which changes some Monte Carlo values in the last printed digit and figures by up to about 1 %
 of pixels. Install it with `--no-deps` as above. With these versions (matplotlib 3.9), all tables reproduce to the
-printed digit and the figures are byte- or pixel-identical to those of the paper, apart from anti-aliasing
-differences in a few panels (below 0.2 % of pixels). Figs. 4 and 5 (renders) also need [OVITO](https://www.ovito.org) ≥ 3.10 (`pip install ovito`,
+printed digit and the figures are byte- or pixel-identical to those of the paper, apart from small rendering
+differences in a few panels (anti-aliasing, a one-pixel offset or font rendering; the underlying data are identical). Figs. 4 and 5 (renders) also need [OVITO](https://www.ovito.org) ≥ 3.10 (`pip install ovito`,
 in a separate environment if preferred; point `OVITO_PYTHON` to its Python). The simulations were run with LAMMPS
 (`lmp_mpi`) on an SGE cluster; the queue names in the job scripts are site-specific settings.
 
@@ -57,7 +57,7 @@ python verify_figures.py                                          # regenerated 
 ```
 
 `reproduce_paper_executed.ipynb` is the same notebook with the outputs of a complete run in this environment
-(without the raw data, so Fig. S14 is not regenerated). Run both from the repository root. The scripts write to `figures/` unless their command below names another output folder. The notebook ends with a summary table of all
+(without the raw data, so Fig. S14 is not regenerated; local paths in its output are shown as `<repo>`). Run both from the repository root. The scripts write to `figures/` unless their command below names another output folder. The notebook ends with a summary table of all
 automatic checks (tables and figures) and the items compared visually.
 `verify_figures.py` compares every file in `figures/` with the file used in the manuscript
 (the 53 files listed in `reference_figures/PUBLISHED_FIGURES.txt`, copied unchanged from the paper) and reports
@@ -100,7 +100,7 @@ folder READMEs use the numbering of the paper, and `reference_figures/` the file
 | Fig. 1, Fig. 7 (A, B), Fig. S1, Tables S1, S6 | `python 05_background_figures/fig_ideal_sle.py` |
 | Fig. 2, Table S2 | `python 05_background_figures/fig2_dcp_effect.py --out figures/dcp_effect.pdf` |
 | Fig. 3 | `python 05_background_figures/make_workflow_panels.py --root 02_kbi/data --json 02_kbi/kbi_recomputed.json`, then `cd 05_background_figures && python fig_workflow_cycle.py --out ../figures/KBE_workflow_v20` |
-| Fig. 4 | `cd figures && SHINE=20 SPEC=0.8 TAG=_B python ../01_pure_component/dc_melting/figures_scripts/render_fig4.py 8000`, then `TAG=_B python ../01_pure_component/dc_melting/figures_scripts/fig4_add_interface_outline.py` (OVITO; `render_fig4.py` defaults: 2 samples per pixel, 4 iterations) |
+| Fig. 4 | `cd figures && SHINE=20 SPEC=0.8 TAG=_B python ../01_pure_component/dc_melting/figures_scripts/render_fig4.py 8000`, then `TAG=_B python ../01_pure_component/dc_melting/figures_scripts/fig4_add_interface_outline.py` (OVITO; `render_fig4.py` defaults: 2 samples per pixel, 4 iterations; the result is `dc_slab_3d.jpg` in the paper) |
 | Fig. 5 | `python 01_pure_component/dc_melting/figures_scripts/make_fig5_raw.py` (OVITO; raw DC output in `dc_melting/data/`) |
 | Fig. 6 | `python 05_background_figures/fig6_sysD.py` |
 | Fig. 8, Figs. S7, S8, S9, Table S7 | `python 02_kbi/kbi_si_analysis.py` |
@@ -115,7 +115,7 @@ folder READMEs use the numbering of the paper, and `reference_figures/` the file
 | Fig. S5 | `python 04_binary_dc/make_figS5_hh.py` |
 | Fig. S6 | `python 02_kbi/figS6_rdf_triptych.py` |
 | Fig. S11 | `python 03_activity_sle/figS12_T_dependence.py` (sgtpy, a few minutes) |
-| Figs. S14, S15 | `python 04_binary_dc/branch1_comp1/plot_dc_sweep.py --alt --root <raw data>/02_binary_dc/systems_A_F_H_J` and `python 04_binary_dc/branch1_comp1/plot_si_density.py --root 04_binary_dc/si_density_k1.01 --temps1 69 72 79 --temps2 69 75 79` (time-averaged profiles of the six runs shown) |
+| Figs. S14, S15 | `python 04_binary_dc/branch1_comp1/plot_dc_sweep.py --alt --root <raw data>/02_binary_dc/systems_A_F_H_J` and `python 04_binary_dc/branch1_comp1/plot_si_density.py --root 04_binary_dc/si_density_k1.01 --temps1 69 72 79 --temps2 69 75 79` (time-averaged profiles of the six runs shown; the Fig. S14 panels are written to `figure_alternative/` next to the folder given by `--out`) |
 | Table 4, Table S5 (T_m, Δ_m h, Δ_m c_p) | `cd 01_pure_component/cp_dmh && bash analyze_all.sh` ; per-replicate values in `01_pure_component/cp_dmh/Table4_replicates.csv` |
 | Table S4 (finite-size test) | `python 01_pure_component/dc_melting/size_effect/analyze_size_effect.py` (needs the raw DC output of the five box sizes unpacked next to it as `base_9x9x14/`, `A1_6x6x14/`, …; it does not overwrite the results otherwise; inputs and `run_size_effect.sh` in the same folder; results in `Tm_size_effect.csv`) |
 
