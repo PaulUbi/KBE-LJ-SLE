@@ -14,7 +14,7 @@ Produces, in --out (default figures_SI/):
       time-averaged total / component-1 / component-2 number-density
       profiles along z, with the liquid-averaging window shaded and the
       extracted x2,liq +/- sigma printed. A frozen run (branch 2 below
-      threshold) is labelled as such and not shaded.
+      threshold) is labeled as such and not shaded.
 
   SI_x2liq_convergence.png
       x2,liq versus time for the three displayed runs of each branch,
@@ -261,7 +261,7 @@ def make_profile_composite(g1, g2, sel1, sel2, k1, x1, k2, x2, out, show):
     for j, (T, lab) in enumerate(zip(sel2, labels)):
         profile_panel(axes[1, j], entry_at(g2, T), 2, x2, lab, j == 0)
     fig.tight_layout(rect=(0, 0.05, 1, 0.95), h_pad=4.0)
-    # row headers centred above each row (placed after layout so positions are final)
+    # row headers centered above each row (placed after layout so positions are final)
     for row, (br, k, xn) in enumerate(((1, k1, x1), (2, k2, x2))):
         pos = axes[row, 1].get_position()
         fig.text(
@@ -331,7 +331,7 @@ def make_all_brackets(runs, eq_frac, out, show):
                 T = np.array([e["T"] for e in grp])
                 xl = np.array([e["x2"] for e in grp])
                 ok = ~np.isnan(xl)
-                # bracket = Tc and its neighbour on the other side of the crossing
+                # bracket = Tc and its neighbor on the other side of the crossing
                 order = np.argsort(np.abs(T[ok] - Tc))
                 Tv = T[ok][order]
                 for TT, ls in zip(Tv[:2], ("-", "--")):

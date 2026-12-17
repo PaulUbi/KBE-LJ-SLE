@@ -1,4 +1,4 @@
-"""Fig. 4, step 1 of 2: 3D orthographic view of the pure-Ar DC starting cell, one colour (glossy OSPRay, same
+"""Fig. 4, step 1 of 2: 3D orthographic view of the pure-Ar DC starting cell, one color (glossy OSPRay, same
 settings as the Fig. 5 insets), translucent plane at the crystal|liquid interface (midpoint of the 2 A gap).
 Paper figure (dc_slab_3d.jpg): SHINE=20 SPEC=0.8 TAG=_B python render_fig4.py 8000 <spp> <iters>, then
 TAG=_B python fig4_add_interface_outline.py (needs OVITO >= 3.10 with OSPRay). Input: ../data/dc_start_82p5K_ovito.data.
@@ -35,7 +35,7 @@ p = import_file(
 
 
 def style(fr, d):
-    """OVITO modifier: one colour for all atoms, sphere radius and black cell lines."""
+    """OVITO modifier: one color for all atoms, sphere radius and black cell lines."""
     d.particles_.create_property('Color', data=np.tile(RED, (d.particles.count, 1)))
     d.particles_.vis.radius = 1.0
     d.cell_.vis.line_width = 0.2

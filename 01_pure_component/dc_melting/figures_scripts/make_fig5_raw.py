@@ -25,7 +25,7 @@ RED = [0.92, 0.05, 0.07]
 
 
 def render(datafile, out, W=6000):
-    """Render one inset (OVITO/OSPRay, side view, one colour); skipped if `out` already exists."""
+    """Render one inset (OVITO/OSPRay, side view, one color); skipped if `out` already exists."""
     if os.path.exists(out):
         return
     from ovito.io import import_file
@@ -34,7 +34,7 @@ def render(datafile, out, W=6000):
     p = import_file(datafile, atom_style="atomic")
 
     def style(fr, d):
-        """OVITO modifier: one colour, sphere radius and cell line width scaled with the box width."""
+        """OVITO modifier: one color, sphere radius and cell line width scaled with the box width."""
         s = d.cell[0, 0] / 49.398
         d.particles_.create_property("Color", data=np.tile(RED, (d.particles.count, 1)))
         d.particles_.vis.radius = 1.0 * s
@@ -111,7 +111,7 @@ def main():
         return pe[t >= 0.8 * T_MAX].mean()  # mean over the last 20 % of the window
 
     def panel(img, pe_level, label):
-        """Place one inset image right of the traces, centred vertically at its run's PE plateau."""
+        """Place one inset image right of the traces, centered vertically at its run's PE plateau."""
         im = mpimg.imread(img)
         h, w = im.shape[:2]
         x0, wf = 0.585, 0.405

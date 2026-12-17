@@ -4,7 +4,7 @@ plot_rdfs.py -- SI Fig. S2 (fcc / bcc RDFs before and after NPT).
 
 Inputs: data/rdf_{before,after}_{fcc,bcc}.csv, TRAVIS output (r in pm; g(r)) of the runs of
 inputs/in.lmp.crystal_packing_{fcc,bcc}.txt (TRAVIS inputs in inputs/travis/).
-"Before NPT" is the minimised perfect lattice; "after NPT" is the end of the 50 K, 1 atm NPT run.
+"Before NPT" is the minimized perfect lattice; "after NPT" is the end of the 50 K, 1 atm NPT run.
 
 Usage:  python3 plot_rdfs.py [--data data] [--out ../../figures]
 """

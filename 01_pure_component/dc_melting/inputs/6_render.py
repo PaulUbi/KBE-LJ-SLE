@@ -4,7 +4,7 @@
 The figures of the paper are made with ../figures_scripts/render_fig4.py and make_fig5_raw.py.
 
 Renders with OVITO's Tachyon ray tracer (ambient occlusion) at high resolution.
-  --color uniform    all atoms one colour (as in Fig. 4)
+  --color uniform    all atoms one color (as in Fig. 4)
   --color structure  crystalline atoms blue, disordered atoms red (polyhedral template matching)
 
 Usage:
@@ -43,7 +43,7 @@ RED, BLUE = (0.84, 0.30, 0.30), (0.27, 0.45, 0.75)
 
 
 def style(fr, data):
-    """OVITO modifier: colour atoms (uniform or by structure), optional front slice, radius and cell lines."""
+    """OVITO modifier: color atoms (uniform or by structure), optional front slice, radius and cell lines."""
     n = data.particles.count
     c = np.tile(RED, (n, 1))
     if a.color == "structure":

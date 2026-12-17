@@ -80,7 +80,7 @@ TYPE_TO_COMPONENT = {
 # which paper component forms the crystal on each branch
 CRYSTAL_COMPONENT = {1: 1, 2: 2}
 
-# colours for the three density curves (total, comp 1, comp 2)
+# colors for the three density curves (total, comp 1, comp 2)
 DENSITY_COLORS = {"total": "black", 1: "tab:red", 2: "tab:blue"}
 
 
@@ -399,7 +399,7 @@ def _temperature_colors(group, cmap="coolwarm"):
 
 
 def add_T_colorbar(fig, ax, sm, Ts):
-    """Temperature colour bar with integer ticks (thinned for long sweeps)."""
+    """Temperature color bar with integer ticks (thinned for long sweeps)."""
     cb = fig.colorbar(sm, ax=ax, pad=0.02, aspect=25)
     cb.set_label(r"$T\ \mathrm{(K)}$", fontsize=22, labelpad=10)
     cb.ax.tick_params(labelsize=16, width=2, length=6)
@@ -501,7 +501,7 @@ def plot_density_vs_T(group, profiles, out, show):
 
 
 def main():
-    """Find all runs under --root, analyse them, write the figures and dc_sweep_summary.csv."""
+    """Find all runs under --root, analyze them, write the figures and dc_sweep_summary.csv."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument(
         "--root",

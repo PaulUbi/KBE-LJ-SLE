@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 from scipy.ndimage import gaussian_filter1d
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SERIES = [  # (folder, 1-k, colour), drawn in this order (largest 1-k first, as in the paper legend)
+SERIES = [  # (folder, 1-k, color), drawn in this order (largest 1-k first, as in the paper legend)
     ("K=-0.8", 1.8, "black"),
     ("K=-0.6", 1.6, "tab:blue"),
     ("K=-0.4", 1.4, "tab:red"),

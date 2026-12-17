@@ -6,14 +6,14 @@ same panels (figures/workflow_panels/*.png) in a two-row circular layout (not us
 the order in which the method is described in the paper:
 
   1 (top left)      Calculate pure melting properties   exact_slab.png (used as is)
-  2 (top centre)    Run MD                              md_box.png
+  2 (top center)    Run MD                              md_box.png
   3 (top right)     Calculate RDF                       rdf_regen.png   (panels 3-6: make_workflow_panels.py)
   4 (bottom right)  Correct KBI                         kbi_regen.png
-  5 (bottom centre) Fit activity coefficients           gamma_regen.png
+  5 (bottom center) Fit activity coefficients           gamma_regen.png
   6 (bottom left)   Generate eutectic phase diagrams    sle_regen.png
-  centre            Model system                        model_regen.png
+  center            Model system                        model_regen.png
   Dark-blue arrows of equal length connect each step to the next and close the loop (6 -> 1);
-  neighbouring panels are separated by the same edge-to-edge gap.
+  neighboring panels are separated by the same edge-to-edge gap.
 
 Usage: python3 fig_workflow_panels.py --out ../figures/KBE_workflow_panels
 Inputs: figures/workflow_panels/*.png. Outputs (stand-alone use): <--out>.pdf and <--out>.png.
@@ -29,12 +29,12 @@ from matplotlib.patches import Arc, FancyArrowPatch
 FW, FH = 20.0, 12.0  # working canvas (in); the saved figure is cropped to its content
 PANELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figures", "workflow_panels")
 TRIM = 4
-NAVY = "#0b2e4f"  # arrow colour
+NAVY = "#0b2e4f"  # arrow color
 TITLE_FONT = dict(family="Arial", fontweight="bold", fontsize=18, linespacing=1.15)  # ACS: Helvetica or Arial lettering
 W_PLOT = 4.2  # placed width (in) of an uncropped one-box plot panel (3, 5, 6)
 ARROW = 0.55  # every arrow has this length (in)
 PAD = 0.1  # space between an arrow tip/tail and the panel (in)
-GAP = ARROW + 2 * PAD  # edge-to-edge distance between neighbouring panels
+GAP = ARROW + 2 * PAD  # edge-to-edge distance between neighboring panels
 
 
 def load(name, rows=False):
@@ -104,7 +104,7 @@ def main():
     # one scale for the generated plot panels, so panels 3, 5, 6 have identical plot boxes and panel 4 the same height
     raw = plt.imread(os.path.join(PANELS, "rdf_regen.png"))[TRIM:-TRIM, TRIM:-TRIM]
     k = W_PLOT / raw.shape[1]  # inches per pixel
-    ax_mid = 1.495 / 2.5 * raw.shape[0] * k  # plot-box centre above the image bottom (boxfig geometry)
+    ax_mid = 1.495 / 2.5 * raw.shape[0] * k  # plot-box center above the image bottom (boxfig geometry)
     slab, md, rdf = load("slab.png", rows=True), load("md_box.png"), load("rdf_regen.png")
     sle, gam, kbi, mod = (
         load("sle_regen.png"),
@@ -131,7 +131,7 @@ def main():
         mod=w["mod"] * mod.shape[0] / mod.shape[1],
     )
 
-    # top row: 1 -> 2 -> 3, images centred on the arrow line, equal gaps
+    # top row: 1 -> 2 -> 3, images centered on the arrow line, equal gaps
     x1 = 0.3
     x2 = x1 + w["slab"] + GAP
     x3 = x2 + w["md"] + GAP
@@ -152,7 +152,7 @@ def main():
     L.arrow(x1 + w["slab"] + PAD, ya, x2 - PAD, ya)
     L.arrow(x2 + w["md"] + PAD, ya, x3 - PAD, ya)
 
-    # bottom row: 6 <- 5 <- 4, plot boxes bottom-aligned, same gaps, row centred under the top row
+    # bottom row: 6 <- 5 <- 4, plot boxes bottom-aligned, same gaps, row centered under the top row
     bot_w = w["sle"] + w["gam"] + w["kbi"] + 2 * GAP
     x6 = x1 + (top_w - bot_w) / 2
     x5 = x6 + w["sle"] + GAP
@@ -172,7 +172,7 @@ def main():
     L.arrow(x4 - PAD, yl, x5 + w["gam"] + PAD, yl)
     L.arrow(x5 - PAD, yl, x6 + w["sle"] + PAD, yl)
 
-    # vertical arrows (3 -> 4, 6 -> 1): same length, centred in their gaps, at the middle of the overlap of the two panels
+    # vertical arrows (3 -> 4, 6 -> 1): same length, centered in their gaps, at the middle of the overlap of the two panels
     xv = (max(x3, x4) + min(x3 + w["rdf"], x4 + w["kbi"])) / 2
     g0, g1 = b3, yb - h["kbi"]
     L.arrow(xv, (g0 + g1 - ARROW) / 2, xv, (g0 + g1 + ARROW) / 2)

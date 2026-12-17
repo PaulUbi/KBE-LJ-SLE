@@ -83,7 +83,7 @@ def main():
     plt.close(fig)
 
     # ---- 4: KBIs = Fig. S7 row 2 (G22): running integral with fit window, Kruger G(L) vs 1/L -----
-    ij, c = "22", "#397DB7"  # same pair, colour and treatment as Fig. S7
+    ij, c = "22", "#397DB7"  # same pair, color and treatment as Fig. S7
     d = np.loadtxt(tri[ij], delimiter=";")
     r = d[:, 0] / 1000
     g = d[:, 1]
@@ -154,7 +154,7 @@ def main():
     ax.text(0.04, 0.12, r"$\gamma_2$", color=RED, fontsize=LAB, ha="left", va="bottom")
     ax.set_xlabel(r"$x_2$", fontsize=LAB)
     ax.set_ylabel(r"$\gamma_i$", fontsize=LAB)
-    clean(ax)  # curves labelled directly; lines and symbols defined in the caption
+    clean(ax)  # curves labeled directly; lines and symbols defined in the caption
     fig.savefig(os.path.join(OUT, "gamma_regen.png"), dpi=300)
     plt.close(fig)
 
@@ -191,11 +191,11 @@ def main():
         columnspacing=1.0,
         handlelength=1.0,
         handletextpad=0.5,
-    )  # centred above the plot box
+    )  # centered above the plot box
     clean(ax)
     fig.savefig(os.path.join(OUT, "sle_regen.png"), dpi=300)
     plt.close(fig)
-    # ---- centre: model system (large sigma/epsilon labels) ----------------------------------
+    # ---- center: model system (large sigma/epsilon labels) ----------------------------------
     from matplotlib.patches import Circle
 
     fig = plt.figure(figsize=(2.4 * M, 1.25 * M), dpi=300)

@@ -152,9 +152,9 @@ Read by inspection, not by a script: the melting temperatures of Table 4 (the hi
 grew and the lowest at which it melted, from the potential-energy traces), the DC liquidus brackets of Figs. 10 and 11
 (`04_binary_dc/dc_liquidus_brackets.csv`), and the wall times of Table 6 (from the LAMMPS logs).
 
-## Licence
+## License
 
-Code (`*.py`, `*.sh`, `*.ipynb`, LAMMPS inputs): MIT licence (`LICENSE`).
+Code (`*.py`, `*.sh`, `*.ipynb`, LAMMPS inputs): MIT license (`LICENSE`).
 Data (RDFs, processed results, start configurations, figures): CC BY 4.0 (`LICENSE-DATA`).
 `01_pure_component/eos/sk_eos_dh_dcp.py` downloads third-party code (etomica, MPL-2.0).
 

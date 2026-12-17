@@ -7,7 +7,7 @@ pure-component DC protocol; see ../README.md). Both slabs must have the same x-y
 
 Layout along z (periodic):   | gap/2 | crystal | gap | liquid | gap/2 |
 so each of the two crystal-liquid interfaces has the same empty gap, which the energy
-minimisation at the start of the DC run closes.
+minimization at the start of the DC run closes.
 
 Usage:  python3 3_join.py crystal.data liquid.data -o dc_start.data --gap 2.0
 Inputs: crystal.data (1_in.crystal.lmp) and liquid.data (2_in.liquid.lmp). Output: dc_start.data, the starting

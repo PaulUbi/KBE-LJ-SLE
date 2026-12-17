@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch
 import fig_workflow_panels as F
 
-# panel centres (in, x right / y up from the ring centre): a tight oval, 2 and 5 pushed out top and bottom
+# panel centers (in, x right / y up from the ring center): a tight oval, 2 and 5 pushed out top and bottom
 POS = {1: (-6.6, 3.0), 2: (0.0, 4.0), 3: (7.2, 2.75), 4: (8.3, -2.75), 5: (0.0, -3.75), 6: (-6.8, -2.55)}
 S = 1.4  # plot panels 3-6 enlarged by this factor relative to fig_workflow_panels.py
 CHORD = 1.0  # every arrow spans this straight-line distance (in)
@@ -36,12 +36,12 @@ def main():
     L = F.Layout(fig)
     raw = plt.imread(os.path.join(F.PANELS, "rdf_regen.png"))[F.TRIM : -F.TRIM, F.TRIM : -F.TRIM]
     k = S * F.W_PLOT / raw.shape[1]
-    X0, Y0 = F.FW / 2, F.FH / 2  # ring centre (in, from top-left)
+    X0, Y0 = F.FW / 2, F.FH / 2  # ring center (in, from top-left)
 
     X, Y = {}, {}
 
     def group(name, w, title, sub=None, n=1, rows=False, scale=True):
-        """Image + title block centred on panel position n."""
+        """Image + title block centered on panel position n."""
         im = F.load(name, rows=rows)
         w = im.shape[1] * k if scale else w
         h = w * im.shape[0] / im.shape[1]
@@ -73,7 +73,7 @@ def main():
     L.image(im, X0 - W_MODEL / 2, Y0 - (h + 0.4) / 2, W_MODEL)
     L.title(X0, Y0 - (h + 0.4) / 2 + h + 0.02, "Model System")
 
-    # straight arrows (slanted between panels at different heights): clockwise, centred between neighbouring panel centres, along the line joining them, all the same chord
+    # straight arrows (slanted between panels at different heights): clockwise, centered between neighboring panel centers, along the line joining them, all the same chord
     st = dict(
         arrowstyle="-|>,head_length=0.8,head_width=0.45",
         mutation_scale=26,
@@ -87,13 +87,13 @@ def main():
         p, q = np.array(POS[i]), np.array(POS[i % 6 + 1])
         m, u = (p + q) / 2, (q - p) / np.linalg.norm(q - p)
         (a0, a1), (b0, b1) = X[i], X[i % 6 + 1]
-        if a1 < b0 or b1 < a0:  # side by side: centre the arrow in the gap between the images
+        if a1 < b0 or b1 < a0:  # side by side: center the arrow in the gap between the images
             m[0] = (a1 + b0) / 2 if a1 < b0 else (b1 + a0) / 2
         else:  # one above the other: vertical arrow over the shared x-range
             m[0] = (max(a0, b0) + min(a1, b1)) / 2
             u = np.array([0.0, np.sign(q[1] - p[1])])
             lo, hi = (i, i % 6 + 1) if p[1] > q[1] else (i % 6 + 1, i)
-            m[1] = (Y[lo][0] + Y[hi][1]) / 2  # centred in the vertical gap
+            m[1] = (Y[lo][0] + Y[hi][1]) / 2  # centered in the vertical gap
         p0, p1 = m - u * CHORD / 2, m + u * CHORD / 2
         fig.add_artist(
             FancyArrowPatch(

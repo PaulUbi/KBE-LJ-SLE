@@ -1,6 +1,6 @@
-## Binary LJ liquid for the KBIs, stage 2 of 2: minimisation and 7 ns NVT production at 88 K from the
+## Binary LJ liquid for the KBIs, stage 2 of 2: minimization and 7 ns NVT production at 88 K from the
 ## equilibrated box of stage 1 (in.lmp.liquid_melt_start.txt). rdf_dump_KBI0_${comp}.lmp (every 0.1 ns) is the
-## trajectory analysed with TRAVIS (travis_rdf_input_example.txt) for the RDFs in 02_kbi/data.
+## trajectory analyzed with TRAVIS (travis_rdf_input_example.txt) for the RDFs in 02_kbi/data.
 ## Pair coefficients below: system F ((1-k) = 1.01); other systems in systems.csv.
 # User inputs
 # -----------------------------

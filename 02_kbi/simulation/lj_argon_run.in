@@ -42,7 +42,7 @@ pair_coeff         1 1  ${eps_11}  ${sig_11}
 pair_coeff         2 2  ${eps_22}  ${sig_22}
 pair_coeff         1 2  ${eps_12}  ${sig_12}
 
-# Neighbour list
+# Neighbor list
 neighbor           2.0 bin
 neigh_modify       delay 0 every 1 check yes page 1000000 one 20000
 timestep           1
@@ -64,7 +64,7 @@ variable    vetotal   equal etotal
 variable    venthalpy equal enthalpy
 
 # ─────────────────────────────────────────────────────────────────────────────
-# STAGE 1 — ENERGY MINIMISATION
+# STAGE 1 — ENERGY MINIMIZATION
 # ─────────────────────────────────────────────────────────────────────────────
 minimize    1e-6 1e-4 10000 1000000
 
@@ -93,7 +93,7 @@ unfix       NPT_equil
 write_data  ar_crystal_melt_${lj_label}_comp${comp}_run${run_id}.data
 
 # ─────────────────────────────────────────────────────────────────────────────
-# STAGE 3 — ENERGY MINIMISATION (before production)
+# STAGE 3 — ENERGY MINIMIZATION (before production)
 # ─────────────────────────────────────────────────────────────────────────────
 minimize    1e-6 1e-4 10000 1000000
 

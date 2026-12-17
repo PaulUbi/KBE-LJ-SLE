@@ -1,4 +1,4 @@
-## Binary LJ liquid for the KBIs, stage 1 of 2: minimisation and 10 ns NPT equilibration at 88 K and 1 atm,
+## Binary LJ liquid for the KBIs, stage 1 of 2: minimization and 10 ns NPT equilibration at 88 K and 1 atm,
 ## starting from liquid_boxes/LJ_liquid_01.data; writes ar_crystal_melt_start.data for stage 2
 ## (in.lmp.liquid_melt_start_KBI.txt). lj_argon_run.in runs both stages in one input with the parameters
 ## on the command line. Pair coefficients below: system F ((1-k) = 1.01); other systems in systems.csv.

@@ -52,7 +52,7 @@ def read_box(path):
 
 
 def load_trace(path, n_atoms):
-    """Time (ns) and potential energy per atom (kJ/mol) of one DC run, without the minimised step 0."""
+    """Time (ns) and potential energy per atom (kJ/mol) of one DC run, without the minimized step 0."""
     d = np.loadtxt(path)
     t = (d[:, 0] - d[0, 0]) * TIMESTEP_FS * 1e-6  # ns
     pe = d[:, 6] * KCAL_TO_KJ / n_atoms  # kJ/mol per atom
@@ -122,7 +122,7 @@ def analyze(folder, label):
 
 
 def main():
-    """Analyse the base case and every case in sizes.txt; write Tm_size_effect.csv/.pdf/.png."""
+    """Analyze the base case and every case in sizes.txt; write Tm_size_effect.csv/.pdf/.png."""
     cases = [(os.path.join(HERE, "base_9x9x14"), "base_9x9x14")]
     with open(os.path.join(HERE, "sizes.txt")) as fh:
         for line in fh:
